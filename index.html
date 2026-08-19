@@ -107,6 +107,10 @@
     color:var(--brass);border:1.5px solid var(--brass);border-radius:2px;
     padding:3px 7px;transform:rotate(-3deg);background:var(--brass-soft);
   }
+  .year-recon{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-soft);line-height:1.4}
+  .year-recon b{color:var(--ink);font-family:var(--mono);font-size:15px}
+  .recon-detail{color:var(--ink-faint)}
+  .recon-full{color:var(--brass);font-weight:700}
 
   .entry{
     display:flex;align-items:center;gap:12px;
@@ -198,24 +202,29 @@
   </section>
 
   <div class="totals" id="totals" style="display:none">
-    <div class="tot"><div class="n" id="totDays">0</div><div class="l">Giorni totali</div></div>
+    <div class="tot"><div class="n" id="totDays">0</div><div class="l">Giorni effettivi</div></div>
+    <div class="tot"><div class="n" id="totRecon">0</div><div class="l">Riconosciuti ×1,4</div></div>
     <div class="tot"><div class="n" id="totCount">0</div><div class="l">Imbarchi</div></div>
-    <div class="tot"><div class="n" id="totYears">0</div><div class="l">Anni</div></div>
   </div>
 
   <div class="soglia-row">
     <span>Soglia annua:</span>
     <input type="number" id="soglia" min="1" max="366" value="180">
-    <span>giorni</span>
+    <span>giorni effettivi</span>
   </div>
-  <p class="note">180 giorni è la regola pratica — grazie al prolungamento contributivo la copertura arriva a coprire l'intero anno. Puoi modificarla se ti serve un valore diverso.</p>
+  <div class="soglia-row">
+    <span>Prolungamento stimato:</span>
+    <input type="number" id="prolung" min="0" max="100" value="40">
+    <span>% dei giorni</span>
+  </div>
+  <p class="note">La soglia di 180 giorni effettivi è la regola pratica per coprire l'intero anno. Il "prolungamento" (sabati, domeniche, festivi e ferie maturate a bordo) è qui una <b>stima</b>: il 40% corrisponde al fattore ×1,4. Il valore reale dipende dal singolo imbarco e per gli imbarchi dopo il 1980 non è una percentuale fissa — fa fede l'estratto contributivo INPS.</p>
 
   <button class="clear-btn" id="clearBtn">Svuota tutto il registro</button>
 </div>
 
 <script>
 const KEY='registro_imbarchi';
-let state={entries:[],soglia:180};
+let state={entries:[],soglia:180,prolungPct:40};
 let confirmId=null;
 
 const $=id=>document.getElementById(id);
@@ -243,6 +252,7 @@ function load(){
       const p=JSON.parse(raw);
       if(Array.isArray(p.entries))state.entries=p.entries;
       if(p.soglia)state.soglia=Number(p.soglia)||180;
+      if(p.prolungPct!=null)state.prolungPct=Number(p.prolungPct)||0;
     }
   }catch(e){/* nessun dato salvato: si parte da vuoto */}
 }
@@ -253,6 +263,7 @@ function save(){
 
 function render(){
   $('soglia').value=state.soglia;
+  $('prolung').value=state.prolungPct;
 
   const totals={};
   for(const en of state.entries){
@@ -271,12 +282,17 @@ function render(){
       let status;
       if(done){const extra=d-soglia; status=extra>0?('soglia superata di '+extra+(extra===1?' giorno':' giorni')):'soglia raggiunta esatta';}
       else{const miss=soglia-d; status='<span class="status short">mancano '+miss+(miss===1?' giorno':' giorni')+'</span>';}
+      const prol=Math.round(d*state.prolungPct/100);
+      const ricon=d+prol;
+      const fatt=(1+state.prolungPct/100).toFixed(2).replace('.',',');
+      const full=ricon>=365;
       return '<div class="year">'+
         '<div class="year-top"><span class="year-num">'+y+'</span>'+
         '<span class="year-days"><b>'+d+'</b> / '+soglia+' gg</span></div>'+
         '<div class="meter"><div class="meter-fill'+(done?' done':'')+'" style="width:'+pct+'%"></div></div>'+
         '<div class="year-foot"><span class="status">'+(done?status:status)+'</span>'+
         (done?'<span class="stamp">Soglia raggiunta</span>':'')+'</div>'+
+        '<div class="year-recon">Riconosciuti col prolungamento (×'+fatt+'): <b>'+ricon+'</b> gg <span class="recon-detail">(effettivi '+d+' + stima '+prol+')</span>'+(full?' · <span class="recon-full">anno pieno</span>':'')+'</div>'+
       '</div>';
     }).join('');
   }
@@ -304,8 +320,8 @@ function render(){
   if(state.entries.length){
     $('totals').style.display='flex';
     $('totDays').textContent=totDays;
+    $('totRecon').textContent=totDays+Math.round(totDays*state.prolungPct/100);
     $('totCount').textContent=state.entries.length;
-    $('totYears').textContent=years.length;
   }else{
     $('totals').style.display='none';
   }
@@ -345,6 +361,10 @@ function onSoglia(){
   const v=parseInt($('soglia').value,10);
   if(v>=1&&v<=366){state.soglia=v;save();render();}
 }
+function onProlung(){
+  const v=parseInt($('prolung').value,10);
+  if(v>=0&&v<=100){state.prolungPct=v;save();render();}
+}
 function onClear(){
   if(!state.entries.length)return;
   if(confirm('Vuoi svuotare tutto il registro? Gli imbarchi salvati verranno eliminati.')){
@@ -356,6 +376,7 @@ $('imbarco').addEventListener('change',updateLive);
 $('sbarco').addEventListener('change',updateLive);
 $('addBtn').addEventListener('click',onAdd);
 $('soglia').addEventListener('change',onSoglia);
+$('prolung').addEventListener('change',onProlung);
 $('clearBtn').addEventListener('click',onClear);
 
 load();render();

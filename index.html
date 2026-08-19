@@ -11,16 +11,9 @@
   <link rel="apple-touch-icon" href="icon-512.png">
 <style>
   :root{
-    --ink:#0D2B33;
-    --ink-soft:rgba(13,43,51,.60);
-    --ink-faint:rgba(13,43,51,.40);
-    --paper:#E6EBE7;
-    --card:#FBFCFA;
-    --sea:#1B6E7E;
-    --sea-deep:#155863;
-    --brass:#A9781F;
-    --brass-soft:rgba(169,120,31,.12);
-    --coral:#BC4A32;
+    --ink:#0D2B33;--ink-soft:rgba(13,43,51,.60);--ink-faint:rgba(13,43,51,.40);
+    --paper:#E6EBE7;--card:#FBFCFA;--sea:#1B6E7E;--sea-deep:#155863;
+    --brass:#A9781F;--brass-soft:rgba(169,120,31,.12);--coral:#BC4A32;
     --line:rgba(13,43,51,.14);
     --serif:Georgia,"Times New Roman",serif;
     --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -28,70 +21,42 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--sans);
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-    padding:18px 14px 48px;
-  }
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;padding:18px 14px 48px}
   .wrap{max-width:560px;margin:0 auto}
 
   header{padding:8px 2px 18px;border-bottom:2px solid var(--ink)}
-  .eyebrow{
-    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
-    color:var(--sea-deep);font-weight:700;margin:0 0 6px;
-    display:flex;align-items:center;gap:8px;
-  }
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--sea-deep);font-weight:700;margin:0;display:flex;align-items:center;gap:8px}
   .eyebrow::before{content:"";width:16px;height:1px;background:var(--sea-deep);display:inline-block}
-  h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
+  .guide-btn{background:var(--sea);color:#fff;border:none;border-radius:20px;font-size:12.5px;font-weight:600;padding:7px 14px;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+  .guide-btn:hover{background:var(--sea-deep)}
+  h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;margin:8px 0 6px;letter-spacing:-.01em}
   .lede{margin:0;color:var(--ink-soft);font-size:14px;max-width:44ch}
 
   section{margin-top:26px}
-  .section-label{
-    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
-    color:var(--ink-faint);font-weight:700;margin:0 0 12px;
-  }
+  .section-label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin:0 0 12px}
 
-  .form{
-    background:var(--card);border:1px solid var(--line);border-radius:2px;
-    padding:16px;box-shadow:0 1px 0 rgba(13,43,51,.04);
-  }
+  .form{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:16px;box-shadow:0 1px 0 rgba(13,43,51,.04)}
   .field{margin-bottom:12px}
   .field:last-of-type{margin-bottom:0}
   label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
-  input[type=date],input[type=text]{
-    width:100%;font-family:var(--sans);font-size:16px;color:var(--ink);
-    background:#fff;border:1px solid var(--line);border-radius:2px;
-    padding:11px 12px;appearance:none;
-  }
+  input[type=date],input[type=text]{width:100%;font-family:var(--sans);font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:2px;padding:11px 12px;appearance:none}
   input:focus-visible{outline:2px solid var(--sea);outline-offset:1px;border-color:var(--sea)}
   .two{display:flex;gap:10px}
   .two .field{flex:1;margin-bottom:0}
 
-  .readout{
-    display:flex;align-items:baseline;justify-content:space-between;
-    margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);
-  }
+  .readout{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
   .readout .lab{font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em}
   .readout .val{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--ink)}
   .readout .val small{font-size:13px;color:var(--ink-faint);font-weight:400;margin-left:4px}
 
   button{font-family:var(--sans);cursor:pointer;border:none;border-radius:2px}
-  .primary{
-    width:100%;margin-top:14px;background:var(--sea);color:#fff;
-    font-size:15px;font-weight:600;padding:13px;letter-spacing:.01em;
-    transition:background .15s ease;
-  }
+  .primary{width:100%;margin-top:14px;background:var(--sea);color:#fff;font-size:15px;font-weight:600;padding:13px;letter-spacing:.01em;transition:background .15s ease}
   .primary:hover{background:var(--sea-deep)}
   .primary:disabled{background:#9fb0af;cursor:not-allowed}
   .msg{margin-top:10px;font-size:13px;color:var(--coral);min-height:1px}
 
-  .year{
-    background:var(--card);border:1px solid var(--line);border-radius:2px;
-    padding:14px 16px;margin-bottom:10px;
-  }
+  .year{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:14px 16px;margin-bottom:10px}
   .year-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
   .year-num{font-family:var(--serif);font-size:22px;font-weight:600}
   .year-days{font-family:var(--mono);font-size:15px;color:var(--ink-soft)}
@@ -102,57 +67,53 @@
   .year-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
   .status{font-size:12.5px;color:var(--ink-soft)}
   .status.short{color:var(--coral);font-weight:600}
-  .stamp{
-    font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;
-    color:var(--brass);border:1.5px solid var(--brass);border-radius:2px;
-    padding:3px 7px;transform:rotate(-3deg);background:var(--brass-soft);
-  }
-  .year-recon{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-soft);line-height:1.4}
+  .stamp{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--brass);border:1.5px solid var(--brass);border-radius:2px;padding:3px 7px;transform:rotate(-3deg);background:var(--brass-soft)}
+  .year-recon{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-soft);line-height:1.5}
   .year-recon b{color:var(--ink);font-family:var(--mono);font-size:15px}
-  .recon-detail{color:var(--ink-faint)}
+  .recon-detail{color:var(--ink-faint);display:block;margin-top:2px}
   .recon-full{color:var(--brass);font-weight:700}
 
-  .entry{
-    display:flex;align-items:center;gap:12px;
-    padding:12px 4px;border-bottom:1px solid var(--line);
-  }
+  .entry{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
   .entry:first-child{border-top:1px solid var(--line)}
   .entry-main{flex:1;min-width:0}
   .entry-dates{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
   .entry-sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
   .entry-days{font-family:var(--mono);font-size:15px;font-weight:600;white-space:nowrap}
   .entry-days small{font-weight:400;color:var(--ink-faint);font-size:12px}
-  .del{
-    background:none;color:var(--ink-faint);font-size:20px;line-height:1;
-    padding:6px 8px;border-radius:2px;flex:none;
-  }
+  .del{background:none;color:var(--ink-faint);font-size:20px;line-height:1;padding:6px 8px;border-radius:2px;flex:none}
   .del:hover{color:var(--coral);background:rgba(188,74,50,.08)}
   .del.confirm{font-size:12px;font-weight:700;color:#fff;background:var(--coral);padding:6px 9px}
 
-  .empty{
-    padding:22px 16px;text-align:center;color:var(--ink-soft);font-size:14px;
-    border:1px dashed var(--line);border-radius:2px;background:rgba(255,255,255,.4);
-  }
+  .empty{padding:22px 16px;text-align:center;color:var(--ink-soft);font-size:14px;border:1px dashed var(--line);border-radius:2px;background:rgba(255,255,255,.4)}
 
-  .totals{
-    display:flex;gap:14px;margin-top:22px;padding-top:16px;border-top:2px solid var(--ink);
-  }
+  .totals{display:flex;gap:14px;margin-top:22px;padding-top:16px;border-top:2px solid var(--ink)}
   .tot{flex:1}
   .tot .n{font-family:var(--mono);font-size:24px;font-weight:600}
   .tot .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-top:2px}
 
-  .soglia-row{
-    display:flex;align-items:center;gap:8px;margin-top:14px;
-    font-size:12.5px;color:var(--ink-soft);flex-wrap:wrap;
-  }
-  .soglia-row input{width:64px;padding:6px 8px;font-family:var(--mono);font-size:14px;text-align:center}
-  .note{font-size:12px;color:var(--ink-faint);margin-top:4px;font-style:italic}
+  .settings{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+  .soglia-row{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--ink-soft);flex-wrap:wrap}
+  .soglia-row input[type=number]{width:70px;padding:6px 8px;font-family:var(--mono);font-size:14px;text-align:center;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .seg button{background:#fff;color:var(--ink-soft);font-size:12.5px;font-weight:600;padding:7px 12px;border:none}
+  .seg button.on{background:var(--sea);color:#fff}
+  .note{font-size:12px;color:var(--ink-faint);margin-top:8px;font-style:italic}
 
-  .clear-btn{
-    margin-top:20px;background:none;color:var(--ink-faint);font-size:12.5px;
-    padding:6px 0;text-decoration:underline;text-underline-offset:2px;
-  }
+  .data-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .data-row button{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:600;padding:10px}
+  .data-row button:hover{border-color:var(--sea);color:var(--sea)}
+  .clear-btn{margin-top:16px;background:none;color:var(--ink-faint);font-size:12.5px;padding:6px 0;text-decoration:underline;text-underline-offset:2px}
   .clear-btn:hover{color:var(--coral)}
+
+  .modal{position:fixed;inset:0;background:rgba(13,43,51,.55);display:flex;align-items:flex-start;justify-content:center;padding:22px 12px;overflow:auto;z-index:50}
+  .modal[hidden]{display:none}
+  .modal-card{background:var(--card);max-width:520px;width:100%;border-radius:4px;padding:22px 20px 28px;position:relative;box-shadow:0 12px 40px rgba(13,43,51,.3)}
+  .modal-close{position:absolute;top:12px;right:12px;background:none;color:var(--ink-soft);font-size:24px;line-height:1;padding:4px 8px}
+  .modal-card h2{font-family:var(--serif);font-size:26px;margin:0 0 4px}
+  .modal-card h3{font-size:14px;margin:20px 0 6px;color:var(--sea-deep)}
+  .modal-card p{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px;line-height:1.55}
+  .modal-card b{color:var(--ink)}
+  .modal-card .warn{background:var(--brass-soft);border-left:3px solid var(--brass);padding:10px 12px;border-radius:2px;font-size:13px;color:var(--ink-soft)}
 
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -160,32 +121,26 @@
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Libretto di navigazione</p>
+    <div class="head-row">
+      <p class="eyebrow">Libretto di navigazione</p>
+      <button class="guide-btn" id="guideBtn">Guida</button>
+    </div>
     <h1>Registro di bordo</h1>
-    <p class="lede">Segna imbarco e sbarco: conto i giorni a bordo, li divido per anno e ti dico quando raggiungi la soglia.</p>
+    <p class="lede">Segna imbarco e sbarco: conto i giorni a bordo, li divido per anno e stimo il prolungamento contributivo.</p>
   </header>
 
   <section>
     <p class="section-label">Nuovo imbarco</p>
     <div class="form">
       <div class="two">
-        <div class="field">
-          <label for="imbarco">Data imbarco</label>
-          <input type="date" id="imbarco">
-        </div>
-        <div class="field">
-          <label for="sbarco">Data sbarco</label>
-          <input type="date" id="sbarco">
-        </div>
+        <div class="field"><label for="imbarco">Data imbarco</label><input type="date" id="imbarco"></div>
+        <div class="field"><label for="sbarco">Data sbarco</label><input type="date" id="sbarco"></div>
       </div>
       <div class="field" style="margin-top:12px">
         <label for="nave">Nave <span style="font-weight:400;color:var(--ink-faint)">(facoltativo)</span></label>
         <input type="text" id="nave" placeholder="Es. MSC Seaside" autocomplete="off">
       </div>
-      <div class="readout">
-        <span class="lab">Giorni a bordo</span>
-        <span class="val" id="liveCount">—</span>
-      </div>
+      <div class="readout"><span class="lab">Giorni a bordo</span><span class="val" id="liveCount">&mdash;</span></div>
       <button class="primary" id="addBtn" disabled>Registra imbarco</button>
       <div class="msg" id="msg"></div>
     </div>
@@ -203,28 +158,74 @@
 
   <div class="totals" id="totals" style="display:none">
     <div class="tot"><div class="n" id="totDays">0</div><div class="l">Giorni effettivi</div></div>
-    <div class="tot"><div class="n" id="totRecon">0</div><div class="l">Riconosciuti ×1,4</div></div>
+    <div class="tot"><div class="n" id="totRecon">0</div><div class="l">Riconosciuti</div></div>
     <div class="tot"><div class="n" id="totCount">0</div><div class="l">Imbarchi</div></div>
   </div>
 
-  <div class="soglia-row">
-    <span>Soglia annua:</span>
-    <input type="number" id="soglia" min="1" max="366" value="180">
-    <span>giorni effettivi</span>
+  <div class="settings">
+    <p class="section-label">Impostazioni calcolo</p>
+    <div class="soglia-row">
+      <span>Soglia annua:</span>
+      <input type="number" id="soglia" min="1" max="366" value="180">
+      <span>giorni effettivi</span>
+    </div>
+    <div class="soglia-row">
+      <span>Metodo prolungamento:</span>
+      <div class="seg" id="methodSeg">
+        <button data-m="det">Dettagliato</button>
+        <button data-m="pct">Percentuale</button>
+      </div>
+    </div>
+    <div class="soglia-row" id="ferieRow">
+      <span>Ferie maturate:</span>
+      <input type="number" id="ferie" min="0" max="15" step="0.5" value="2.5">
+      <span>gg ogni 30 a bordo</span>
+    </div>
+    <div class="soglia-row" id="pctRow">
+      <span>Percentuale forfettaria:</span>
+      <input type="number" id="prolung" min="0" max="100" value="40">
+      <span>% dei giorni</span>
+    </div>
+    <p class="note" id="methodNote"></p>
   </div>
-  <div class="soglia-row">
-    <span>Prolungamento stimato:</span>
-    <input type="number" id="prolung" min="0" max="100" value="40">
-    <span>% dei giorni</span>
-  </div>
-  <p class="note">La soglia di 180 giorni effettivi è la regola pratica per coprire l'intero anno. Il "prolungamento" (sabati, domeniche, festivi e ferie maturate a bordo) è qui una <b>stima</b>: il 40% corrisponde al fattore ×1,4. Il valore reale dipende dal singolo imbarco e per gli imbarchi dopo il 1980 non è una percentuale fissa — fa fede l'estratto contributivo INPS.</p>
 
+  <div class="data-row">
+    <button id="expBtn">Esporta backup</button>
+    <button id="impBtn">Importa backup</button>
+    <button id="csvBtn">Esporta CSV</button>
+  </div>
+  <input type="file" id="impFile" accept=".json,application/json" hidden>
   <button class="clear-btn" id="clearBtn">Svuota tutto il registro</button>
+</div>
+
+<div class="modal" id="guideModal" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="guideClose" aria-label="Chiudi">&times;</button>
+    <h2>Guida</h2>
+    <p>Questo registro tiene il conto dei giorni di navigazione, li divide per anno solare e stima il prolungamento contributivo dei marittimi. I dati restano salvati solo su questo dispositivo.</p>
+
+    <h3>Giorni effettivi</h3>
+    <p>Per ogni imbarco conto i giorni <b>dall'imbarco allo sbarco compresi</b> (entrambi i giorni inclusi). Se un imbarco è a cavallo di due anni, i giorni vengono divisi correttamente tra i due anni solari.</p>
+
+    <h3>Soglia annua</h3>
+    <p>La soglia (default <b>180 giorni effettivi</b>) è la regola pratica per cui, grazie al prolungamento, la copertura arriva a coprire l'intero anno. La barra di ogni anno mostra quanto manca; puoi cambiare il valore.</p>
+
+    <h3>Prolungamento contributivo</h3>
+    <p>Sono i giorni che l'INPS aggiunge ai periodi di navigazione. Puoi calcolarlo in due modi:</p>
+    <p><b>Dettagliato</b> &mdash; conta i giorni realmente ricadenti nel periodo: <b>sabati, domeniche e festività italiane infrasettimanali</b> (Capodanno, Epifania, Pasquetta, 25 aprile, 1 maggio, 2 giugno, Ferragosto, Ognissanti, Immacolata, Natale, Santo Stefano), pi&ugrave; le <b>ferie maturate</b> a bordo (rateo regolabile, perch&eacute; dipende dal contratto). &Egrave; il criterio dell'art. 24 della L. 413/1984, per gli imbarchi dal 1980 in poi.</p>
+    <p><b>Percentuale</b> &mdash; una stima forfettaria: il 40% corrisponde al fattore <b>&times;1,4</b> (che &egrave; in realt&agrave; il metodo dei periodi ante 1980, art. 25).</p>
+    <p><b>Riconosciuti</b> = giorni effettivi + prolungamento. Se superano 365 in un anno, compare "anno pieno".</p>
+
+    <h3>Dati e backup</h3>
+    <p><b>Esporta backup</b> salva tutto in un file <code>.json</code> (per non perdere lo storico o passarlo a un altro telefono). <b>Importa backup</b> lo ricarica. <b>Esporta CSV</b> crea una tabella apribile in Excel, da stampare come un libretto.</p>
+
+    <div class="warn">Tutti i numeri di questa app sono una <b>stima</b> per orientarsi. Il conteggio che fa fede &egrave; quello dell'estratto contributivo INPS / libretto di navigazione. Nota inoltre la sentenza della Corte Costituzionale n. 224/2022: il prolungamento pu&ograve; essere neutralizzato se, negli ultimi anni prima della pensione, ne abbassa l'importo.</div>
+  </div>
 </div>
 
 <script>
 const KEY='registro_imbarchi';
-let state={entries:[],soglia:180,prolungPct:40};
+let state={entries:[],soglia:180,prolungPct:40,method:'det',ferieRate:2.5};
 let confirmId=null;
 
 const $=id=>document.getElementById(id);
@@ -234,17 +235,55 @@ function daysInclusive(a,b){return Math.round((b-a)/MS)+1;}
 function fmt(s){const[y,m,d]=s.split('-');return d+'/'+m+'/'+y;}
 function entryDays(en){return daysInclusive(toDate(en.imbarco),toDate(en.sbarco));}
 
-function yearBreakdown(imbarco,sbarco){
-  const res={};const start=toDate(imbarco),end=toDate(sbarco);
-  for(let y=start.getFullYear();y<=end.getFullYear();y++){
-    const ys=new Date(y,0,1),ye=new Date(y,11,31);
-    const s=start>ys?start:ys, e=end<ye?end:ye;
-    if(e>=s)res[y]=daysInclusive(s,e);
-  }
-  return res;
+/* --- Festività italiane --- */
+const HOLIDAYS_FIXED=['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'];
+function easterMonday(year){
+  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,
+    f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+    i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mo=Math.floor((a+11*h+22*l)/451),
+    month=Math.floor((h+l-7*mo+114)/31),day=((h+l-7*mo+114)%31)+1;
+  return new Date(year,month-1,day+1);
+}
+function isHoliday(dt){
+  const mmdd=('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);
+  if(HOLIDAYS_FIXED.indexOf(mmdd)>=0)return true;
+  const em=easterMonday(dt.getFullYear());
+  return dt.getMonth()===em.getMonth()&&dt.getDate()===em.getDate();
+}
+function countWeekendHolidays(s,e){
+  let c=0;const d=new Date(s);
+  while(d<=e){const wd=d.getDay();if(wd===0||wd===6||isHoliday(d))c++;d.setDate(d.getDate()+1);}
+  return c;
+}
+function clipRange(start,end,year){
+  const ys=new Date(year,0,1),ye=new Date(year,11,31);
+  const s=start>ys?start:ys,en=end<ye?end:ye;
+  return en>=s?[s,en]:null;
 }
 
-/* --- Salvataggio sul telefono (memoria del browser) --- */
+/* --- per anno: eff, prol (+ componenti se dettagliato) --- */
+function perYearData(){
+  const map={};
+  for(const it of state.entries){
+    const start=toDate(it.imbarco),end=toDate(it.sbarco);
+    for(let y=start.getFullYear();y<=end.getFullYear();y++){
+      const r=clipRange(start,end,y);if(!r)continue;
+      const s=r[0],e=r[1],eff=daysInclusive(s,e);
+      let prol,wh=0,fe=0;
+      if(state.method==='det'){
+        wh=countWeekendHolidays(s,e);
+        fe=Math.round(eff/30*state.ferieRate);
+        prol=wh+fe;
+      }else{
+        prol=Math.round(eff*state.prolungPct/100);
+      }
+      if(!map[y])map[y]={eff:0,prol:0,wh:0,fe:0};
+      map[y].eff+=eff;map[y].prol+=prol;map[y].wh+=wh;map[y].fe+=fe;
+    }
+  }
+  return map;
+}
+
 function load(){
   try{
     const raw=localStorage.getItem(KEY);
@@ -253,46 +292,55 @@ function load(){
       if(Array.isArray(p.entries))state.entries=p.entries;
       if(p.soglia)state.soglia=Number(p.soglia)||180;
       if(p.prolungPct!=null)state.prolungPct=Number(p.prolungPct)||0;
+      if(p.method==='pct'||p.method==='det')state.method=p.method;
+      if(p.ferieRate!=null)state.ferieRate=Number(p.ferieRate)||0;
     }
-  }catch(e){/* nessun dato salvato: si parte da vuoto */}
+  }catch(e){}
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(state));}
   catch(e){$('msg').textContent='Non riesco a salvare su questo browser.';}
 }
 
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 function render(){
   $('soglia').value=state.soglia;
   $('prolung').value=state.prolungPct;
+  $('ferie').value=state.ferieRate;
+  // metodo UI
+  Array.prototype.forEach.call($('methodSeg').children,b=>b.classList.toggle('on',b.dataset.m===state.method));
+  $('ferieRow').style.display=state.method==='det'?'flex':'none';
+  $('pctRow').style.display=state.method==='pct'?'flex':'none';
+  $('methodNote').innerHTML=state.method==='det'
+    ? 'Dettagliato: conto sabati, domeniche e festivi del periodo, pi&ugrave; le ferie maturate (stima regolabile: dipende dal contratto). Il dato ufficiale resta l\'estratto INPS.'
+    : 'Percentuale forfettaria: il 40% equivale al fattore &times;1,4. Per gli imbarchi dopo il 1980 il valore reale non &egrave; fisso; fa fede l\'estratto INPS.';
 
-  const totals={};
-  for(const en of state.entries){
-    const bd=yearBreakdown(en.imbarco,en.sbarco);
-    for(const y in bd)totals[y]=(totals[y]||0)+bd[y];
-  }
-  const years=Object.keys(totals).sort((a,b)=>b-a);
+  const data=perYearData();
+  const years=Object.keys(data).sort((a,b)=>b-a);
   const yc=$('years');
   if(years.length===0){
     yc.innerHTML='<div class="empty">Ancora nessun imbarco. Registra il primo qui sopra.</div>';
   }else{
     yc.innerHTML=years.map(y=>{
-      const d=totals[y], soglia=state.soglia;
-      const pct=Math.min(100,Math.round(d/soglia*100));
-      const done=d>=soglia;
+      const eff=data[y].eff,prol=data[y].prol,soglia=state.soglia;
+      const pct=Math.min(100,Math.round(eff/soglia*100));
+      const done=eff>=soglia;
+      const ricon=eff+prol,full=ricon>=365;
       let status;
-      if(done){const extra=d-soglia; status=extra>0?('soglia superata di '+extra+(extra===1?' giorno':' giorni')):'soglia raggiunta esatta';}
-      else{const miss=soglia-d; status='<span class="status short">mancano '+miss+(miss===1?' giorno':' giorni')+'</span>';}
-      const prol=Math.round(d*state.prolungPct/100);
-      const ricon=d+prol;
-      const fatt=(1+state.prolungPct/100).toFixed(2).replace('.',',');
-      const full=ricon>=365;
+      if(done){const extra=eff-soglia;status=extra>0?('soglia superata di '+extra+(extra===1?' giorno':' giorni')):'soglia raggiunta esatta';}
+      else{const miss=soglia-eff;status='<span class="status short">mancano '+miss+(miss===1?' giorno':' giorni')+'</span>';}
+      let detail;
+      if(state.method==='det'){detail='prolungamento '+prol+' gg = '+data[y].wh+' sab/dom/festivi + '+data[y].fe+' ferie';}
+      else{detail='prolungamento '+prol+' gg (stima '+state.prolungPct+'%)';}
       return '<div class="year">'+
         '<div class="year-top"><span class="year-num">'+y+'</span>'+
-        '<span class="year-days"><b>'+d+'</b> / '+soglia+' gg</span></div>'+
+        '<span class="year-days"><b>'+eff+'</b> / '+soglia+' gg</span></div>'+
         '<div class="meter"><div class="meter-fill'+(done?' done':'')+'" style="width:'+pct+'%"></div></div>'+
-        '<div class="year-foot"><span class="status">'+(done?status:status)+'</span>'+
+        '<div class="year-foot"><span class="status">'+status+'</span>'+
         (done?'<span class="stamp">Soglia raggiunta</span>':'')+'</div>'+
-        '<div class="year-recon">Riconosciuti col prolungamento (×'+fatt+'): <b>'+ricon+'</b> gg <span class="recon-detail">(effettivi '+d+' + stima '+prol+')</span>'+(full?' · <span class="recon-full">anno pieno</span>':'')+'</div>'+
+        '<div class="year-recon">Riconosciuti: <b>'+ricon+'</b> gg'+(full?' <span class="recon-full">&middot; anno pieno</span>':'')+
+        '<span class="recon-detail">effettivi '+eff+' + '+detail+'</span></div>'+
       '</div>';
     }).join('');
   }
@@ -300,76 +348,87 @@ function render(){
   const sc=$('storico');
   const sorted=[...state.entries].sort((a,b)=>toDate(b.imbarco)-toDate(a.imbarco));
   if(sorted.length===0){
-    sc.innerHTML='<div class="empty">Lo storico è vuoto. Gli imbarchi registrati resteranno salvati anche riaprendo la pagina.</div>';
+    sc.innerHTML='<div class="empty">Lo storico &egrave; vuoto. Gli imbarchi registrati restano salvati anche riaprendo la pagina.</div>';
   }else{
     sc.innerHTML=sorted.map(en=>{
-      const d=entryDays(en);
-      const conf=confirmId===en.id;
+      const d=entryDays(en),conf=confirmId===en.id;
       return '<div class="entry"><div class="entry-main">'+
-        '<div class="entry-dates">'+fmt(en.imbarco)+' → '+fmt(en.sbarco)+'</div>'+
+        '<div class="entry-dates">'+fmt(en.imbarco)+' &rarr; '+fmt(en.sbarco)+'</div>'+
         (en.nave?'<div class="entry-sub">'+escapeHtml(en.nave)+'</div>':'')+
-        '</div>'+
-        '<div class="entry-days">'+d+' <small>gg</small></div>'+
-        '<button class="del'+(conf?' confirm':'')+'" data-id="'+en.id+'">'+(conf?'Elimina?':'×')+'</button>'+
+        '</div><div class="entry-days">'+d+' <small>gg</small></div>'+
+        '<button class="del'+(conf?' confirm':'')+'" data-id="'+en.id+'">'+(conf?'Elimina?':'\u00d7')+'</button>'+
       '</div>';
     }).join('');
     sc.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>onDelete(b.dataset.id)));
   }
 
-  const totDays=state.entries.reduce((s,e)=>s+entryDays(e),0);
+  const totEff=state.entries.reduce((s,e)=>s+entryDays(e),0);
+  let totRecon=0;for(const y in data)totRecon+=data[y].eff+data[y].prol;
   if(state.entries.length){
     $('totals').style.display='flex';
-    $('totDays').textContent=totDays;
-    $('totRecon').textContent=totDays+Math.round(totDays*state.prolungPct/100);
+    $('totDays').textContent=totEff;
+    $('totRecon').textContent=totRecon;
     $('totCount').textContent=state.entries.length;
-  }else{
-    $('totals').style.display='none';
-  }
+  }else{$('totals').style.display='none';}
 }
-
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function updateLive(){
-  const i=$('imbarco').value, s=$('sbarco').value;
-  const msg=$('msg'); msg.textContent='';
+  const i=$('imbarco').value,s=$('sbarco').value,msg=$('msg');msg.textContent='';
   if(i&&s){
-    if(toDate(s)<toDate(i)){
-      $('liveCount').innerHTML='—';$('addBtn').disabled=true;
-      msg.textContent='Lo sbarco non può essere prima dell\'imbarco.';return;
-    }
-    const d=daysInclusive(toDate(i),toDate(s));
-    $('liveCount').innerHTML=d+' <small>gg</small>';$('addBtn').disabled=false;
-  }else{
-    $('liveCount').innerHTML='—';$('addBtn').disabled=true;
-  }
+    if(toDate(s)<toDate(i)){$('liveCount').innerHTML='\u2014';$('addBtn').disabled=true;msg.textContent='Lo sbarco non pu\u00f2 essere prima dell\'imbarco.';return;}
+    const d=daysInclusive(toDate(i),toDate(s));$('liveCount').innerHTML=d+' <small>gg</small>';$('addBtn').disabled=false;
+  }else{$('liveCount').innerHTML='\u2014';$('addBtn').disabled=true;}
 }
-
 function onAdd(){
-  const i=$('imbarco').value, s=$('sbarco').value, nave=$('nave').value.trim();
+  const i=$('imbarco').value,s=$('sbarco').value,nave=$('nave').value.trim();
   if(!i||!s||toDate(s)<toDate(i))return;
   state.entries.push({id:Date.now().toString(36),imbarco:i,sbarco:s,nave});
-  save();
-  $('imbarco').value='';$('sbarco').value='';$('nave').value='';
-  updateLive();render();
+  save();$('imbarco').value='';$('sbarco').value='';$('nave').value='';updateLive();render();
 }
 function onDelete(id){
   if(confirmId!==id){confirmId=id;render();return;}
-  state.entries=state.entries.filter(e=>e.id!==id);
-  confirmId=null;save();render();
+  state.entries=state.entries.filter(e=>e.id!==id);confirmId=null;save();render();
 }
-function onSoglia(){
-  const v=parseInt($('soglia').value,10);
-  if(v>=1&&v<=366){state.soglia=v;save();render();}
+function onSoglia(){const v=parseInt($('soglia').value,10);if(v>=1&&v<=366){state.soglia=v;save();render();}}
+function onProlung(){const v=parseInt($('prolung').value,10);if(v>=0&&v<=100){state.prolungPct=v;save();render();}}
+function onFerie(){const v=parseFloat($('ferie').value);if(v>=0&&v<=15){state.ferieRate=v;save();render();}}
+function onMethod(e){const b=e.target.closest('button');if(!b)return;state.method=b.dataset.m;save();render();}
+function onClear(){if(!state.entries.length)return;if(confirm('Vuoi svuotare tutto il registro? Gli imbarchi salvati verranno eliminati.')){state.entries=[];confirmId=null;save();render();}}
+
+/* --- backup / csv --- */
+function download(filename,text,type){
+  const blob=new Blob([text],{type:type||'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},150);
 }
-function onProlung(){
-  const v=parseInt($('prolung').value,10);
-  if(v>=0&&v<=100){state.prolungPct=v;save();render();}
+function onExport(){download('registro-bordo-backup.json',JSON.stringify(state,null,2),'application/json');}
+function onCsv(){
+  const rows=[['Imbarco','Sbarco','Nave','Giorni effettivi']];
+  const sorted=[...state.entries].sort((a,b)=>toDate(a.imbarco)-toDate(b.imbarco));
+  for(const en of sorted){rows.push([fmt(en.imbarco),fmt(en.sbarco),(en.nave||'').replace(/[;\n\r]/g,' '),entryDays(en)]);}
+  download('registro-bordo.csv','\ufeff'+rows.map(r=>r.join(';')).join('\r\n'),'text/csv');
 }
-function onClear(){
-  if(!state.entries.length)return;
-  if(confirm('Vuoi svuotare tutto il registro? Gli imbarchi salvati verranno eliminati.')){
-    state.entries=[];confirmId=null;save();render();
-  }
+function onImportFile(ev){
+  const f=ev.target.files[0];if(!f){return;}
+  const r=new FileReader();
+  r.onload=function(){
+    try{
+      const p=JSON.parse(r.result);
+      if(!p||!Array.isArray(p.entries))throw 0;
+      if(confirm('Importare questo backup? Sostituir\u00e0 gli imbarchi attuali.')){
+        state.entries=p.entries;
+        if(p.soglia)state.soglia=Number(p.soglia)||180;
+        if(p.prolungPct!=null)state.prolungPct=Number(p.prolungPct)||0;
+        if(p.method==='pct'||p.method==='det')state.method=p.method;
+        if(p.ferieRate!=null)state.ferieRate=Number(p.ferieRate)||0;
+        save();render();
+      }
+    }catch(e){alert('File non valido: serve un backup .json creato da questa app.');}
+    ev.target.value='';
+  };
+  r.readAsText(f);
 }
 
 $('imbarco').addEventListener('change',updateLive);
@@ -377,7 +436,16 @@ $('sbarco').addEventListener('change',updateLive);
 $('addBtn').addEventListener('click',onAdd);
 $('soglia').addEventListener('change',onSoglia);
 $('prolung').addEventListener('change',onProlung);
+$('ferie').addEventListener('change',onFerie);
+$('methodSeg').addEventListener('click',onMethod);
 $('clearBtn').addEventListener('click',onClear);
+$('expBtn').addEventListener('click',onExport);
+$('csvBtn').addEventListener('click',onCsv);
+$('impBtn').addEventListener('click',function(){$('impFile').click();});
+$('impFile').addEventListener('change',onImportFile);
+$('guideBtn').addEventListener('click',function(){$('guideModal').hidden=false;});
+$('guideClose').addEventListener('click',function(){$('guideModal').hidden=true;});
+$('guideModal').addEventListener('click',function(e){if(e.target===$('guideModal'))$('guideModal').hidden=true;});
 
 load();render();
 </script>

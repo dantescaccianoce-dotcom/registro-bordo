@@ -1,0 +1,16 @@
+{
+  "name": "Registro di bordo",
+  "short_name": "Reg. bordo",
+  "description": "Giorni di navigazione a bordo per anno e soglia contributiva.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E6EBE7",
+  "theme_color": "#0D2B33",
+  "lang": "it",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

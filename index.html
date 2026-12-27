@@ -90,6 +90,7 @@
   .seg-dates{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
   .seg-sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
   .seg-sub .cov{color:var(--brass);font-weight:600}
+  .seg-note{font-size:11.5px;color:var(--brass);margin-top:3px;font-style:italic}
   .seg-gg{font-family:var(--mono);font-size:14px;font-weight:600;white-space:nowrap}
   .seg-gg small{font-weight:400;color:var(--ink-faint);font-size:11px}
   .yr-stats{display:flex;gap:8px;margin-top:12px}
@@ -100,6 +101,10 @@
   .yr-stats .st.key b{color:var(--brass)}
   .filters{display:flex;gap:8px;margin-bottom:12px}
   .filters select{flex:1;font-size:14px;padding:9px 30px 9px 11px}
+  .ship-banner{background:var(--ink);color:#fff;border-radius:2px;padding:14px 16px;margin-bottom:12px}
+  .sb-name{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:8px}
+  .sb-stats{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:rgba(255,255,255,.75)}
+  .sb-stats b{font-family:var(--mono);font-size:19px;color:#fff;font-weight:600;margin-right:4px}
   /* lista NASpI comprimibile */
   .naspi-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:1px dashed var(--line);border-radius:2px;padding:10px 12px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-soft)}
   .naspi-toggle .chev{font-size:18px}
@@ -458,7 +463,16 @@ function render(){
   }else if(years.length===0){
     yc.innerHTML='<div class="empty">Nessun risultato per il filtro scelto.</div>';
   }else{
-    yc.innerHTML=years.map(y=>{
+    let banner='';
+    if(filterNave){
+      const ents=state.entries.filter(e=>e.nave===filterNave);
+      const tot=ents.reduce((su,e)=>su+daysInclusive(toDate(e.imbarco),toDate(e.sbarco)),0);
+      banner='<div class="ship-banner"><div class="sb-name">'+escapeHtml(filterNave)+'</div>'+
+        '<div class="sb-stats"><span><b>'+tot+'</b> giorni a bordo</span>'+
+        '<span><b>'+ents.length+'</b> '+(ents.length===1?'imbarco':'imbarchi')+'</span>'+
+        '<span><b>'+years.length+'</b> '+(years.length===1?'anno':'anni')+'</span></div></div>';
+    }
+    yc.innerHTML=banner+years.map(y=>{
       const Y=C.years[y],eff=Y.eff,prol=Y.prol,rec=Y.rec,soglia=state.soglia;
       const pct=Math.min(100,Math.round(eff/soglia*100));
       const done=eff>=soglia;const ricon=eff+prol,full=ricon>=365;
@@ -472,10 +486,14 @@ function render(){
       const segRows=segs.sort((a,b)=>toDate(a.imbarco)-toDate(b.imbarco)).map(s=>{
         const conf=confirmId===s.id;
         const sub=[s.nave,s.grado].filter(Boolean).map(escapeHtml).join(' &middot; ');
+        const fullgg=daysInclusive(toDate(s.imbarco),toDate(s.sbarco));
+        const spans=fullgg!==s.gg;
+        const note=spans?'<div class="seg-note">'+s.gg+' gg nel '+y+' (imbarco a cavallo d\'anno)</div>':'';
         return '<div class="seg"><div class="seg-main">'+
           '<div class="seg-dates">'+fmt(s.imbarco)+' &rarr; '+fmt(s.sbarco)+'</div>'+
           (sub||s.coperto?'<div class="seg-sub">'+sub+(s.coperto?(sub?' &middot; ':'')+'<span class="cov">coperto dopo</span>':'')+'</div>':'')+
-          '</div><div class="seg-gg">'+s.gg+' <small>gg</small></div>'+
+          note+
+          '</div><div class="seg-gg">'+fullgg+' <small>gg</small></div>'+
           '<button class="del'+(conf?' confirm':'')+'" data-id="'+s.id+'">'+(conf?'Elimina?':'\u00d7')+'</button></div>';
       }).join('');
       let status;

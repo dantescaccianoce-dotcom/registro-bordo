@@ -98,6 +98,12 @@
   .yr-stats .st b{font-family:var(--mono);font-size:16px;color:var(--ink)}
   .yr-stats .st.key{background:var(--brass-soft)}
   .yr-stats .st.key b{color:var(--brass)}
+  .filters{display:flex;gap:8px;margin-bottom:12px}
+  .filters select{flex:1;font-size:14px;padding:9px 30px 9px 11px}
+  /* lista NASpI comprimibile */
+  .naspi-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:1px dashed var(--line);border-radius:2px;padding:10px 12px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+  .naspi-toggle .chev{font-size:18px}
+  .naspi-toggle.open .chev{transform:rotate(90deg)}
   .entry{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
   .entry:first-child{border-top:1px solid var(--line)}
   .entry-main{flex:1;min-width:0}
@@ -204,6 +210,10 @@
   <section>
     <p class="section-label">Navigazione per anno</p>
     <p style="margin:-4px 0 12px;font-size:12px;color:var(--ink-faint);font-style:italic">Tocca un anno per vedere imbarchi, navi e dati di quell'anno.</p>
+    <div class="filters">
+      <select id="fYear" aria-label="Filtra per anno"></select>
+      <select id="fNave" aria-label="Filtra per nave"></select>
+    </div>
     <div id="years"></div>
   </section>
 
@@ -262,6 +272,7 @@ const NAVI_DEFAULT=["Costa Serena","Costa Concordia","Costa Magica","Costa Fortu
 let state={entries:[],naspi:[],soglia:180,prolungPct:40,method:'det',ferieRate:2.5,navi:[]};
 let confirmId=null;
 let expandedYears=new Set();
+let filterYear='', filterNave='', naspiListOpen=false;
 const $=id=>document.getElementById(id);
 const MS=86400000;
 function toDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
@@ -402,7 +413,7 @@ function renderNaspi(){
   const c=$('naspiList');
   const list=[...state.naspi].filter(n=>n.dal&&n.al).sort((a,b)=>toDate(b.dal)-toDate(a.dal));
   if(list.length===0){c.innerHTML='';return;}
-  c.innerHTML=list.map(n=>{
+  const rows=list.map(n=>{
     const conf=naspiConfirmId===n.id;
     return '<div class="entry"><div class="entry-main">'+
       '<div class="entry-dates">'+fmt(n.dal)+' &rarr; '+fmt(n.al)+'</div>'+
@@ -410,7 +421,11 @@ function renderNaspi(){
       '</div><div class="entry-days">'+naspiDays(n)+' <small>gg</small></div>'+
       '<button class="del'+(conf?' confirm':'')+'" data-nid="'+n.id+'">'+(conf?'Elimina?':'\u00d7')+'</button></div>';
   }).join('');
-  c.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>onDeleteNaspi(b.dataset.nid)));
+  c.innerHTML='<button class="naspi-toggle'+(naspiListOpen?' open':'')+'" id="naspiToggle">'+
+      '<span>'+list.length+' periodi inseriti</span><span class="chev">\u203a</span></button>'+
+      (naspiListOpen?'<div style="margin-top:8px">'+rows+'</div>':'');
+  $('naspiToggle').addEventListener('click',function(){naspiListOpen=!naspiListOpen;renderNaspi();});
+  if(naspiListOpen)c.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>onDeleteNaspi(b.dataset.nid)));
 }
 
 function render(){
@@ -425,21 +440,36 @@ function render(){
   renderNaspi();
 
   const C=compute();
-  const years=Object.keys(C.years).sort((a,b)=>b-a);
+  const allYears=Object.keys(C.years).sort((a,b)=>a-b); // dal più vecchio al più recente
+  // popola i menu filtro
+  const allShips=[];Object.keys(C.years).forEach(y=>C.years[y].segs.forEach(s=>{if(s.nave&&allShips.indexOf(s.nave)<0)allShips.push(s.nave);}));
+  allShips.sort();
+  $('fYear').innerHTML='<option value="">Tutti gli anni</option>'+allYears.slice().reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  $('fNave').innerHTML='<option value="">Tutte le navi</option>'+allShips.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
+  $('fYear').value=filterYear; $('fNave').value=filterNave;
+  const fatt=!!filterYear||!!filterNave;
+  // anni da mostrare secondo i filtri
+  let years=allYears;
+  if(filterYear)years=years.filter(y=>y===filterYear);
+  if(filterNave)years=years.filter(y=>C.years[y].segs.some(s=>s.nave===filterNave));
   const yc=$('years');
-  if(years.length===0){
+  if(allYears.length===0){
     yc.innerHTML='<div class="empty">Ancora nessun imbarco. Registra il primo qui sopra.</div>';
+  }else if(years.length===0){
+    yc.innerHTML='<div class="empty">Nessun risultato per il filtro scelto.</div>';
   }else{
     yc.innerHTML=years.map(y=>{
       const Y=C.years[y],eff=Y.eff,prol=Y.prol,rec=Y.rec,soglia=state.soglia;
       const pct=Math.min(100,Math.round(eff/soglia*100));
       const done=eff>=soglia;const ricon=eff+prol,full=ricon>=365;
-      const open=expandedYears.has(String(y));
+      const open=fatt?true:expandedYears.has(String(y));
       // navi distinte dell'anno
       const naviY=[];Y.segs.forEach(s=>{if(s.nave&&naviY.indexOf(s.nave)<0)naviY.push(s.nave);});
       const naviLabel=naviY.length?naviY.join(', '):'—';
-      // righe imbarchi dell'anno
-      const segRows=Y.segs.slice().sort((a,b)=>toDate(a.imbarco)-toDate(b.imbarco)).map(s=>{
+      // righe imbarchi dell'anno (filtrate per nave se attivo)
+      let segs=Y.segs.slice();
+      if(filterNave)segs=segs.filter(s=>s.nave===filterNave);
+      const segRows=segs.sort((a,b)=>toDate(a.imbarco)-toDate(b.imbarco)).map(s=>{
         const conf=confirmId===s.id;
         const sub=[s.nave,s.grado].filter(Boolean).map(escapeHtml).join(' &middot; ');
         return '<div class="seg"><div class="seg-main">'+
@@ -653,6 +683,8 @@ $('imbarco').addEventListener('change',updateLive);
 $('sbarco').addEventListener('change',updateLive);
 $('addBtn').addEventListener('click',onAdd);
 $('naveSel').addEventListener('change',onNaveChange);
+$('fYear').addEventListener('change',function(){filterYear=this.value;render();});
+$('fNave').addEventListener('change',function(){filterNave=this.value;render();});
 $('nDal').addEventListener('change',updateNaspiLive);
 $('nAl').addEventListener('change',updateNaspiLive);
 $('addNaspiBtn').addEventListener('click',onAddNaspi);

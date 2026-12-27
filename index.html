@@ -37,8 +37,9 @@
   .field{margin-bottom:12px}
   .field:last-of-type{margin-bottom:0}
   label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
-  input[type=date],input[type=text]{width:100%;font-family:var(--sans);font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:2px;padding:11px 12px;appearance:none}
-  input:focus-visible{outline:2px solid var(--sea);outline-offset:1px;border-color:var(--sea)}
+  input[type=date],input[type=text],select{width:100%;font-family:var(--sans);font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:2px;padding:11px 12px;appearance:none;-webkit-appearance:none}
+  select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%230D2B33' stroke-width='1.6'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+  input:focus-visible,select:focus-visible{outline:2px solid var(--sea);outline-offset:1px;border-color:var(--sea)}
   .two{display:flex;gap:10px}
   .two .field{flex:1;margin-bottom:0}
   .check{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;line-height:1.4}
@@ -131,9 +132,9 @@
         <div class="field"><label for="sbarco">Data sbarco</label><input type="date" id="sbarco"></div>
       </div>
       <div class="field" style="margin-top:12px">
-        <label for="nave">Nave</label>
-        <input type="text" id="nave" list="naviList" placeholder="Scegli o scrivi una nave" autocomplete="off">
-        <datalist id="naviList"></datalist>
+        <label for="naveSel">Nave</label>
+        <select id="naveSel"></select>
+        <input type="text" id="naveNew" placeholder="Nome della nuova nave" autocomplete="off" style="margin-top:8px;display:none">
       </div>
       <div class="field" style="margin-top:12px">
         <label for="grado">Grado <span style="font-weight:400;color:var(--ink-faint)">(facoltativo)</span></label>
@@ -358,8 +359,13 @@ function allNavi(){
   return set;
 }
 function renderNavi(){
-  const dl=$('naviList');
-  dl.innerHTML=allNavi().map(n=>'<option value="'+escapeHtml(n)+'">').join('');
+  const sel=$('naveSel');
+  const cur=sel.value;
+  let html='<option value="">— Scegli una nave —</option>';
+  html+=allNavi().map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
+  html+='<option value="__new__">\u2795 Aggiungi nuova nave\u2026</option>';
+  sel.innerHTML=html;
+  if(cur && (cur==='__new__' || allNavi().indexOf(cur)>=0))sel.value=cur;
 }
 let naspiConfirmId=null;
 function naspiDays(n){return daysInclusive(toDate(n.dal),toDate(n.al));}
@@ -449,14 +455,24 @@ function updateLive(){
     $('liveCount').innerHTML=daysInclusive(toDate(i),toDate(s))+' <small>gg</small>';$('addBtn').disabled=false;
   }else{$('liveCount').innerHTML='\u2014';$('addBtn').disabled=true;}
 }
+function selectedNave(){
+  const sel=$('naveSel').value;
+  if(sel==='__new__')return $('naveNew').value.trim();
+  return sel;
+}
+function onNaveChange(){
+  const isNew=$('naveSel').value==='__new__';
+  $('naveNew').style.display=isNew?'block':'none';
+  if(isNew)$('naveNew').focus();
+}
 function onAdd(){
   const i=$('imbarco').value,s=$('sbarco').value;
-  const nave=$('nave').value.trim(),grado=$('grado').value.trim(),coperto=$('coperto').checked;
+  const nave=selectedNave(),grado=$('grado').value.trim(),coperto=$('coperto').checked;
   if(!i||!s||toDate(s)<toDate(i))return;
   if(nave && NAVI_DEFAULT.indexOf(nave)<0 && state.navi.indexOf(nave)<0)state.navi.push(nave);
   state.entries.push({id:Date.now().toString(36),imbarco:i,sbarco:s,nave:nave,grado:grado,coperto:coperto});
   save();
-  $('imbarco').value='';$('sbarco').value='';$('nave').value='';$('grado').value='';$('coperto').checked=false;
+  $('imbarco').value='';$('sbarco').value='';$('naveSel').value='';$('naveNew').value='';$('naveNew').style.display='none';$('grado').value='';$('coperto').checked=false;
   updateLive();render();
 }
 function onDelete(id){
@@ -595,6 +611,7 @@ function onImportFile(ev){
 $('imbarco').addEventListener('change',updateLive);
 $('sbarco').addEventListener('change',updateLive);
 $('addBtn').addEventListener('click',onAdd);
+$('naveSel').addEventListener('change',onNaveChange);
 $('nDal').addEventListener('change',updateNaspiLive);
 $('nAl').addEventListener('change',updateNaspiLive);
 $('addNaspiBtn').addEventListener('click',onAddNaspi);

@@ -69,6 +69,35 @@
   .year-recon b{color:var(--ink);font-family:var(--mono);font-size:15px}
   .recon-detail{color:var(--ink-faint);display:block;margin-top:2px}
   .recon-full{color:var(--brass);font-weight:700}
+  /* fisarmonica per anno */
+  .yr{background:var(--card);border:1px solid var(--line);border-radius:2px;margin-bottom:8px;overflow:hidden}
+  .yr-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;padding:14px 16px;cursor:pointer;text-align:left}
+  .yr-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .chev{display:inline-block;font-size:20px;line-height:1;color:var(--ink-faint);transition:transform .2s ease;flex:none}
+  .yr.open .chev{transform:rotate(90deg)}
+  .yr-num{font-family:var(--serif);font-size:22px;font-weight:600;flex:none}
+  .yr-nav{font-size:12.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .yr-right{font-family:var(--mono);font-size:13px;color:var(--ink-soft);white-space:nowrap;flex:none;display:flex;align-items:center;gap:6px}
+  .yr-right b{color:var(--ink);font-size:17px}
+  .dot-full{width:8px;height:8px;border-radius:50%;background:var(--brass);display:inline-block}
+  .yr-body{display:none;padding:0 16px 16px}
+  .yr.open .yr-body{display:block}
+  .yr-body .meter{margin-top:2px}
+  .yr-status{font-size:12px;color:var(--ink-soft);margin:8px 0 12px}
+  .seg-list{border-top:1px solid var(--line)}
+  .seg{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .seg-main{flex:1;min-width:0}
+  .seg-dates{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+  .seg-sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .seg-sub .cov{color:var(--brass);font-weight:600}
+  .seg-gg{font-family:var(--mono);font-size:14px;font-weight:600;white-space:nowrap}
+  .seg-gg small{font-weight:400;color:var(--ink-faint);font-size:11px}
+  .yr-stats{display:flex;gap:8px;margin-top:12px}
+  .yr-stats .st{flex:1;background:rgba(13,43,51,.04);border-radius:2px;padding:8px 6px;text-align:center}
+  .yr-stats .st span{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+  .yr-stats .st b{font-family:var(--mono);font-size:16px;color:var(--ink)}
+  .yr-stats .st.key{background:var(--brass-soft)}
+  .yr-stats .st.key b{color:var(--brass)}
   .entry{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
   .entry:first-child{border-top:1px solid var(--line)}
   .entry-main{flex:1;min-width:0}
@@ -173,7 +202,8 @@
   </section>
 
   <section>
-    <p class="section-label">Riepilogo per anno</p>
+    <p class="section-label">Navigazione per anno</p>
+    <p style="margin:-4px 0 12px;font-size:12px;color:var(--ink-faint);font-style:italic">Tocca un anno per vedere imbarchi, navi e dati di quell'anno.</p>
     <div id="years"></div>
   </section>
 
@@ -185,11 +215,6 @@
     <div class="r key"><span>Riconosciuto realistico</span><span class="v" id="bRealistic">0 <small>gg</small></span></div>
     <div class="r"><span>Riconosciuto teorico (×1,4)</span><span class="v" id="bTheoretic">0 <small>gg</small></span></div>
   </div>
-
-  <section>
-    <p class="section-label">Storico imbarchi</p>
-    <div id="storico"></div>
-  </section>
 
   <div class="settings">
     <p class="section-label">Impostazioni calcolo</p>
@@ -236,6 +261,7 @@ const KEY='registro_imbarchi';
 const NAVI_DEFAULT=["Costa Serena","Costa Concordia","Costa Magica","Costa Fortuna","Costa Deliziosa","Costa Atlantica","Costa Luminosa","Costa Favolosa","Costa Pacifica","Costa NeoRiviera","Costa Smeralda","Costa Toscana"];
 let state={entries:[],naspi:[],soglia:180,prolungPct:40,method:'det',ferieRate:2.5,navi:[]};
 let confirmId=null;
+let expandedYears=new Set();
 const $=id=>document.getElementById(id);
 const MS=86400000;
 function toDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
@@ -323,10 +349,13 @@ function compute(){
       let prol;
       if(state.method==='det'){prol=countWeekendHolidays(a,b)+Math.round(eff/30*state.ferieRate);}
       else{prol=Math.round(eff*state.prolungPct/100);}
-      if(!years[y])years[y]={eff:0,prol:0};
+      if(!years[y])years[y]={eff:0,prol:0,rec:0,segs:[]};
       years[y].eff+=eff; years[y].prol+=prol;
+      years[y].segs.push({id:row.en.id,imbarco:row.en.imbarco,sbarco:row.en.sbarco,nave:row.en.nave||'',grado:row.en.grado||'',coperto:!!row.en.coperto,gg:eff,fullStart:row.start.getFullYear()===y&&row.start.getTime()===(s>new Date(y,0,1)?s:new Date(y,0,1)).getTime()});
     }
   }
+  // recuperabile per anno: assegna la quota di ciascun imbarco all'anno dello sbarco
+  for(const row of per){ const y=row.end.getFullYear(); if(years[y])years[y].rec+=row.rec; }
   const totEff=per.reduce((s,r)=>s+r.eff,0);
   const totProl=per.reduce((s,r)=>s+r.prol,0);
   const totRec=per.reduce((s,r)=>s+r.rec,0);
@@ -402,20 +431,50 @@ function render(){
     yc.innerHTML='<div class="empty">Ancora nessun imbarco. Registra il primo qui sopra.</div>';
   }else{
     yc.innerHTML=years.map(y=>{
-      const eff=C.years[y].eff,prol=C.years[y].prol,soglia=state.soglia;
+      const Y=C.years[y],eff=Y.eff,prol=Y.prol,rec=Y.rec,soglia=state.soglia;
       const pct=Math.min(100,Math.round(eff/soglia*100));
       const done=eff>=soglia;const ricon=eff+prol,full=ricon>=365;
+      const open=expandedYears.has(String(y));
+      // navi distinte dell'anno
+      const naviY=[];Y.segs.forEach(s=>{if(s.nave&&naviY.indexOf(s.nave)<0)naviY.push(s.nave);});
+      const naviLabel=naviY.length?naviY.join(', '):'—';
+      // righe imbarchi dell'anno
+      const segRows=Y.segs.slice().sort((a,b)=>toDate(a.imbarco)-toDate(b.imbarco)).map(s=>{
+        const conf=confirmId===s.id;
+        const sub=[s.nave,s.grado].filter(Boolean).map(escapeHtml).join(' &middot; ');
+        return '<div class="seg"><div class="seg-main">'+
+          '<div class="seg-dates">'+fmt(s.imbarco)+' &rarr; '+fmt(s.sbarco)+'</div>'+
+          (sub||s.coperto?'<div class="seg-sub">'+sub+(s.coperto?(sub?' &middot; ':'')+'<span class="cov">coperto dopo</span>':'')+'</div>':'')+
+          '</div><div class="seg-gg">'+s.gg+' <small>gg</small></div>'+
+          '<button class="del'+(conf?' confirm':'')+'" data-id="'+s.id+'">'+(conf?'Elimina?':'\u00d7')+'</button></div>';
+      }).join('');
       let status;
-      if(done){const ex=eff-soglia;status=ex>0?('soglia superata di '+ex+(ex===1?' giorno':' giorni')):'soglia raggiunta esatta';}
-      else{const m=soglia-eff;status='<span class="status short">mancano '+m+(m===1?' giorno':' giorni')+'</span>';}
-      let detail=(state.method==='det')?('prolungamento '+prol+' gg (weekend/festivi + ferie)'):('prolungamento '+prol+' gg (stima '+state.prolungPct+'%)');
-      return '<div class="year"><div class="year-top"><span class="year-num">'+y+'</span>'+
-        '<span class="year-days"><b>'+eff+'</b> / '+soglia+' gg</span></div>'+
-        '<div class="meter"><div class="meter-fill'+(done?' done':'')+'" style="width:'+pct+'%"></div></div>'+
-        '<div class="year-foot"><span class="status">'+status+'</span>'+(done?'<span class="stamp">Soglia raggiunta</span>':'')+'</div>'+
-        '<div class="year-recon">Riconosciuto teorico: <b>'+ricon+'</b> gg'+(full?' <span class="recon-full">&middot; anno pieno</span>':'')+
-        '<span class="recon-detail">effettivi '+eff+' + '+detail+'</span></div></div>';
+      if(done){const ex=eff-soglia;status=ex>0?('soglia superata di '+ex+' gg'):'soglia raggiunta';}
+      else{const m=soglia-eff;status='<span class="status short">mancano '+m+' gg</span>';}
+      return '<div class="yr'+(open?' open':'')+'">'+
+        '<button class="yr-head" data-yr="'+y+'">'+
+          '<span class="yr-left"><span class="chev">\u203a</span><span class="yr-num">'+y+'</span>'+
+            '<span class="yr-nav">'+escapeHtml(naviLabel)+'</span></span>'+
+          '<span class="yr-right"><b>'+eff+'</b> gg'+(full?' <span class="dot-full"></span>':'')+'</span>'+
+        '</button>'+
+        '<div class="yr-body">'+
+          '<div class="meter"><div class="meter-fill'+(done?' done':'')+'" style="width:'+pct+'%"></div></div>'+
+          '<div class="yr-status">'+status+' &middot; soglia '+soglia+' gg</div>'+
+          '<div class="seg-list">'+segRows+'</div>'+
+          '<div class="yr-stats">'+
+            '<div class="st"><span>Effettivi</span><b>'+eff+'</b></div>'+
+            '<div class="st"><span>Prolung.</span><b>+'+prol+'</b></div>'+
+            '<div class="st"><span>Recuper.</span><b>+'+rec+'</b></div>'+
+            '<div class="st key"><span>Riconosc.</span><b>'+(eff+rec)+'</b></div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
     }).join('');
+    yc.querySelectorAll('.yr-head').forEach(h=>h.addEventListener('click',()=>{
+      const y=h.dataset.yr; if(expandedYears.has(y))expandedYears.delete(y); else expandedYears.add(y);
+      confirmId=null; render();
+    }));
+    yc.querySelectorAll('.del').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();onDelete(b.dataset.id);}));
   }
 
   // sintesi globale
@@ -428,24 +487,6 @@ function render(){
     $('bRealistic').innerHTML=(C.totEff+C.totRec)+' <small>gg</small>'+yr(C.totEff+C.totRec);
     $('bTheoretic').innerHTML=(C.totEff+C.totProl)+' <small>gg</small>'+yr(C.totEff+C.totProl);
   }else{$('bigbox').style.display='none';}
-
-  // storico
-  const sc=$('storico');
-  const sorted=[...state.entries].sort((a,b)=>toDate(b.imbarco)-toDate(a.imbarco));
-  if(sorted.length===0){
-    sc.innerHTML='<div class="empty">Lo storico &egrave; vuoto. Gli imbarchi registrati restano salvati anche riaprendo la pagina.</div>';
-  }else{
-    sc.innerHTML=sorted.map(en=>{
-      const d=daysInclusive(toDate(en.imbarco),toDate(en.sbarco));const conf=confirmId===en.id;
-      const sub=[en.nave,en.grado].filter(Boolean).map(escapeHtml).join(' &middot; ');
-      return '<div class="entry"><div class="entry-main">'+
-        '<div class="entry-dates">'+fmt(en.imbarco)+' &rarr; '+fmt(en.sbarco)+'</div>'+
-        (sub||en.coperto?'<div class="entry-sub">'+sub+(en.coperto?(sub?' &middot; ':'')+'<span class="cov">coperto dopo</span>':'')+'</div>':'')+
-        '</div><div class="entry-days">'+d+' <small>gg</small></div>'+
-        '<button class="del'+(conf?' confirm':'')+'" data-id="'+en.id+'">'+(conf?'Elimina?':'\u00d7')+'</button></div>';
-    }).join('');
-    sc.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>onDelete(b.dataset.id)));
-  }
 }
 
 function updateLive(){
